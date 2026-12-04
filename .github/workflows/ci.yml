@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: ShellCheck
+        run: |
+          shellcheck --version
+          git ls-files -z '*.sh' | xargs -0 shellcheck -x
+
+      - name: Compose config from the example values
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          bash generate-env.sh
+          docker compose --env-file .env.generated config --quiet
+          if docker compose --env-file .env.generated config | grep -Eq '(DOMAINS|CF_API_TOKEN): ""$'; then
+            echo "::error::A container setting is empty"
+            exit 1
+          fi
