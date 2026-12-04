@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck source=.env.example
 source .env
 
 build_domains() {
@@ -14,6 +15,8 @@ build_domains() {
   echo "${result%,}" # strip trailing comma
 }
 
-echo "PROXIED_DOMAINS=$(build_domains $PROXIED_SUBDOMAINS)" >> .env.generated
-echo "DIRECT_DOMAINS=$(build_domains $DIRECT_SUBDOMAINS)" >> .env.generated
-echo "CF_API_TOKEN=$CF_API_TOKEN" >> .env.generated
+{
+  echo "PROXIED_DOMAINS=$(build_domains "$PROXIED_SUBDOMAINS")"
+  echo "DIRECT_DOMAINS=$(build_domains "$DIRECT_SUBDOMAINS")"
+  echo "CF_API_TOKEN=$CF_API_TOKEN"
+} >> .env.generated
